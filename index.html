@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS & Invoice - Pandawa Smart Kids</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #eef2f6;
+      font-family: 'Poppins', sans-serif;
+      color: #222;
+    }
+
+    /* ================= DESAIN KERTAS INVOICE A4 ================= */
+    #invoice-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 14mm 16mm;
+      position: relative;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    /* Watermark Tengah */
+    .watermark-bg {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72%;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+      text-align: center;
+    }
+    .watermark-bg img {
+      width: 100%;
+      height: auto;
+      filter: grayscale(100%);
+    }
+
+    .invoice-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Kop Surat */
+    .kop-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 12px;
+    }
+    .kop-logo-box {
+      width: 145px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .kop-logo-box img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+    .kop-divider {
+      width: 2px;
+      height: 82px;
+      background-color: #f5b82e;
+    }
+    .kop-text {
+      flex: 1;
+    }
+    .kop-sub-top {
+      font-size: 11px;
+      font-weight: 700;
+      color: #222;
+      letter-spacing: 0.4px;
+      margin-bottom: 1px;
+    }
+    .kop-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #1a4bb8;
+      line-height: 1.1;
+      margin: 0 0 3px 0;
+      letter-spacing: 0.3px;
+    }
+    .kop-tagline {
+      font-size: 13px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .kop-address {
+      font-size: 10px;
+      color: #333;
+      line-height: 1.4;
+    }
+
+    /* Garis Pembatas Biru & Kuning */
+    .bar-blue {
+      height: 7px;
+      background-color: #1a4bb8;
+      width: 100%;
+    }
+    .bar-yellow {
+      height: 4px;
+      background-color: #f5b82e;
+      width: 100%;
+      margin-top: 2px;
+      margin-bottom: 20px;
+    }
+
+    /* Kotak INVOICE & Info Meta */
+    .meta-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    .invoice-badge-box {
+      background-color: #1a4bb8;
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 700;
+      padding: 10px 34px;
+      letter-spacing: 1px;
+    }
+    .meta-table {
+      font-size: 11.5px;
+      border-collapse: collapse;
+    }
+    .meta-table td {
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .meta-label {
+      font-weight: 700;
+      color: #222;
+      width: 120px;
+    }
+    .meta-sep {
+      font-weight: 700;
+      width: 12px;
+    }
+    .status-text {
+      font-weight: 800;
+      color: #16a34a;
+    }
+    .status-unpaid {
+      font-weight: 800;
+      color: #dc2626;
+    }
+
+    /* Section Title Biru */
+    .section-heading {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1a4bb8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    /* Kotak Data Siswa Abu-abu Membulat */
+    .student-box {
+      background-color: #f2f4f7;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+      font-size: 11.5px;
+    }
+    .student-col {
+      width: 48%;
+    }
+    .student-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .student-table td {
+      padding: 2.5px 2px;
+      vertical-align: top;
+    }
+    .st-label {
+      font-weight: 600;
+      width: 125px;
+      color: #222;
+    }
+    .st-sep {
+      width: 10px;
+      font-weight: 600;
+    }
+
+    /* Tabel Rincian Tagihan */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 18px;
+    }
+    .items-table thead tr {
+      background-color: #fde3a7;
+    }
+    .items-table th {
+      padding: 8px 10px;
+      font-weight: 700;
+      color: #222;
+      text-align: left;
+    }
+    .items-table th:first-child {
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
+      width: 45px;
+      text-align: center;
+    }
+    .items-table th:last-child {
+      border-top-right-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+    .items-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #eceef2;
+    }
+    .items-table tbody td:first-child {
+      text-align: center;
+      font-weight: 600;
+    }
+    .items-table tbody td:nth-child(2) {
+      font-weight: 600;
+    }
+
+    /* Bagian Bawah: Info Pembayaran & Total */
+    .bottom-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 10px;
+      margin-bottom: 26px;
+    }
+    .payment-info {
+      width: 54%;
+      font-size: 11px;
+    }
+    .payment-title {
+      font-weight: 700;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    .payment-desc {
+      font-style: italic;
+      color: #444;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .bank-table td {
+      padding: 1.5px 4px 1.5px 0;
+    }
+    .bank-label {
+      font-weight: 600;
+      width: 90px;
+    }
+    .thanks-note {
+      font-style: italic;
+      margin-top: 10px;
+      color: #333;
+    }
+
+    .totals-box {
+      width: 40%;
+      font-size: 11.5px;
+    }
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .totals-table td {
+      padding: 5px 10px;
+    }
+    .totals-label {
+      font-weight: 700;
+    }
+    .total-final-row {
+      background-color: #1a4bb8;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .total-final-row td:first-child {
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
+    }
+    .total-final-row td:last-child {
+      border-top-right-radius: 5px;
+      border-bottom-right-radius: 5px;
+    }
+
+    /* Tanda Tangan */
+    .signature-section {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 45px 0 45px;
+      text-align: center;
+      font-size: 11.5px;
+      margin-bottom: 30px;
+    }
+    .sig-box {
+      width: 180px;
+    }
+    .sig-space {
+      height: 62px;
+    }
+    .sig-name {
+      font-weight: 700;
+    }
+
+    /* Footer Garis Bawah Kertas */
+    .footer-bars {
+      position: absolute;
+      bottom: 14mm;
+      left: 16mm;
+      right: 16mm;
+    }
+
+    /* Responsive Preview di Layar */
+    .preview-scaler {
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+
+    /* ================= MODE CETAK / PRINT PDF ================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #fff;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-scaler {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      #invoice-paper {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR APLIKASI (TIDAK IKUT TERCETAK) -->
+  <nav class="navbar navbar-dark bg-primary shadow-sm mb-3 no-print">
+    <div class="container-fluid px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-brand fw-bold mb-0">🎓 POS & Invoice — Pandawa Smart Kids</span>
+        <span id="conn-badge" class="badge bg-warning text-dark">Menghubungkan...</span>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light btn-sm fw-semibold" onclick="switchTab('pos')">+ Buat Invoice Baru</button>
+        <button class="btn btn-warning btn-sm fw-semibold" onclick="switchTab('history')">🔍 Cari & Cetak Ulang Nota</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-3">
+    <!-- TAB 1: FORM INPUT & PREVIEW NOTA A4 -->
+    <div id="tab-pos" class="row g-3">
+      <!-- PANEL KIRI: FORM INPUT -->
+      <div class="col-xl-4 col-lg-5 no-print">
+        <div class="card border-0 shadow-sm p-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0 text-primary">Input Data Invoice</h6>
+            <span id="badge-mode" class="badge bg-info text-dark">Input Baru</span>
+          </div>
+
+          <form id="invoice-form" onsubmit="handleSave(event)">
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Nomor Invoice</label>
+                <input type="text" id="nomorInvoice" class="form-control form-control-sm fw-bold bg-light" value="INV-0001" oninput="updatePreview()">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Status</label>
+                <select id="status" class="form-select form-select-sm fw-bold" onchange="updatePreview()">
+                  <option value="LUNAS">LUNAS</option>
+                  <option value="BELUM LUNAS">BELUM LUNAS</option>
+                  <option value="DP / SEBAGIAN">DP / SEBAGIAN</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Tanggal Terbit</label>
+                <input type="text" id="tanggalTerbit" class="form-control form-control-sm" value="12 Desember 2026" oninput="updatePreview()">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Jatuh Tempo</label>
+                <input type="text" id="jatuhTempo" class="form-control form-control-sm" value="25 Desember 2026" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-semibold mb-1">Periode Belajar</label>
+              <input type="text" id="periodeBelajar" class="form-control form-control-sm" value="Bulan / Semester" oninput="updatePreview()">
+            </div>
+
+            <hr class="my-2">
+            <div class="small fw-bold text-primary mb-2">Data Siswa & Jadwal</div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-5">
+                <label class="form-label small fw-semibold mb-1">No. Registrasi</label>
+                <input type="text" id="nomorRegistrasi" class="form-control form-control-sm" value="NIS-001" oninput="updatePreview()">
+              </div>
+              <div class="col-7">
+                <label class="form-label small fw-semibold mb-1">Nama Siswa *</label>
+                <input type="text" id="namaSiswa" class="form-control form-control-sm" placeholder="Contoh: Nizam" required oninput="updatePreview()">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Kelas</label>
+                <input type="text" id="kelas" class="form-control form-control-sm" placeholder="SD / TK / SMP" value="SD" oninput="updatePreview()">
+              </div>
+              <div class="col-8">
+                <label class="form-label small fw-semibold mb-1">Nomor Tlpn / WA</label>
+                <input type="text" id="nomorTlpn" class="form-control form-control-sm" placeholder="0895 1258 2795" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-semibold mb-1">Alamat Siswa</label>
+              <input type="text" id="alamat" class="form-control form-control-sm" placeholder="Contoh: Jln. Seruni, Maguwoharjo" oninput="updatePreview()">
+            </div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Program</label>
+                <input type="text" id="program" class="form-control form-control-sm" value="Semesteran" oninput="updatePreview()">
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Hari Jadwal</label>
+                <input type="text" id="jadwalKelas" class="form-control form-control-sm" value="Senin | Rabu | Jum'at" oninput="updatePreview()">
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Jam Kelas</label>
+                <input type="text" id="jamKelas" class="form-control form-control-sm" value="09.00 - 10.00" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <hr class="my-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-bold text-primary">Rincian Tagihan</span>
+              <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="addItemRow()">+ Item</button>
+            </div>
+
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size:11px" onclick="addItemRow('Biaya Pendaftaran', 1, 60000)">+ Pendaftaran</button>
+              <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size:11px" onclick="addItemRow('SPP Bulan Desember', 0, 240000)">+ SPP</button>
+              <button type="button" class="btn btn-light btn-sm border py-0 px-2" style="font-size:11px" onclick="addItemRow('Modul', 1, 30000)">+ Modul</button>
+            </div>
+
+            <div id="items-container" class="mb-2"></div>
+
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Potongan (Rp)</label>
+                <input type="number" id="potongan" class="form-control form-control-sm" value="0" min="0" oninput="updatePreview()">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Nama Penerima (Admin)</label>
+                <input type="text" id="penerima" class="form-control form-control-sm" value="Admin Pandawa" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold mb-1">Nama Wali Murid (TTD)</label>
+              <input type="text" id="waliMurid" class="form-control form-control-sm" placeholder="Nama orang tua / wali murid" oninput="updatePreview()">
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" id="btn-save" class="btn btn-primary btn-sm w-100 fw-bold py-2">
+                💾 SIMPAN KE REKAP & RESET
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-2" onclick="resetForm()">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANEL KANAN: PREVIEW INVOICE FINAL -->
+      <div class="col-xl-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-2 no-print">
+          <span class="small fw-semibold text-muted">Preview Desain Final (Ukuran Kertas A4)</span>
+          <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="window.print()">
+            🖨️ Cetak Nota / Simpan PDF
+          </button>
+        </div>
+
+        <div class="preview-scaler">
+          <div id="invoice-paper">
+            <!-- Watermark Tengah -->
+            <div class="watermark-bg">
+              <img id="watermark-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Watermark Pandawa Smart Kids">
+            </div>
+
+            <div class="invoice-content">
+              <!-- KOP SURAT -->
+              <div class="kop-wrapper">
+                <div class="kop-logo-box">
+                  <img id="main-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Logo Pandawa Smart Kids">
+                </div>
+                <div class="kop-divider"></div>
+                <div class="kop-text">
+                  <div class="kop-sub-top">PIMPINAN PUSAT / LEMBAGA BIMBINGAN BELAJAR</div>
+                  <h1 class="kop-title">PANDAWA SMART KIDS</h1>
+                  <div class="kop-tagline">Bimbingan Belajar Unggulan - Pintar Itu Keren, Rajin Itu Gaya!</div>
+                  <div class="kop-address">
+                    Jln. Mangga, Kujosari, Purwomartani, Kalasan, Sleman, DIY &bull; <strong>Telp/WA : 0888-0777-6026</strong><br>
+                    <strong>Email :</strong> pandawasmartkids@gmail.com
+                  </div>
+                </div>
+              </div>
+
+              <!-- GARIS PEMBATAS BIRU & KUNING -->
+              <div class="bar-blue"></div>
+              <div class="bar-yellow"></div>
+
+              <!-- JUDUL INVOICE & META KANAN -->
+              <div class="meta-section">
+                <div class="invoice-badge-box">INVOICE</div>
+                <table class="meta-table">
+                  <tr>
+                    <td class="meta-label">Nomor Invoice</td>
+                    <td class="meta-sep">:</td>
+                    <td id="prev-nomorInvoice">INV-0001</td>
+                  </tr>
+                  <tr>
+                    <td class="meta-label">Tanggal Terbit</td>
+                    <td class="meta-sep">:</td>
+                    <td id="prev-tanggalTerbit">12 Desember 2026</td>
+                  </tr>
+                  <tr>
+                    <td class="meta-label">Jatuh Tempo</td>
+                    <td class="meta-sep">:</td>
+                    <td id="prev-jatuhTempo">25 Desember 2026</td>
+                  </tr>
+                  <tr>
+                    <td class="meta-label">Periode Belajar</td>
+                    <td class="meta-sep">:</td>
+                    <td id="prev-periodeBelajar">Bulan / Semester</td>
+                  </tr>
+                  <tr>
+                    <td class="meta-label">Status</td>
+                    <td class="meta-sep">:</td>
+                    <td id="prev-status" class="status-text">LUNAS</td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- DATA SISWA & TAGIHAN -->
+              <div class="section-heading">DATA SISWA &amp; TAGIHAN</div>
+              <div class="student-box">
+                <div class="student-col">
+                  <table class="student-table">
+                    <tr>
+                      <td class="st-label">Nomor Registrasi</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-nomorRegistrasi">NIS-001</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label">Nama Siswa</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-namaSiswa">-</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label">Kelas</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-kelas">SD</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label">Nomor Tlpn</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-nomorTlpn">-</td>
+                    </tr>
+                  </table>
+                </div>
+
+                <div class="student-col">
+                  <table class="student-table">
+                    <tr>
+                      <td class="st-label">Alamat</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-alamat">-</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label">Program</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-program">Semesteran</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label">Jadwal Kelas</td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-jadwalKelas">Senin | Rabu | Jum'at</td>
+                    </tr>
+                    <tr>
+                      <td class="st-label"></td>
+                      <td class="st-sep">:</td>
+                      <td id="prev-jamKelas">09.00 - 10.00</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- RINCIAN TAGIHAN -->
+              <div class="section-heading">RINCIAN TAGIHAN</div>
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Deskripsi</th>
+                    <th style="text-align:center; width:90px;">Jumlah</th>
+                    <th style="width:130px;">Harga Satuan</th>
+                    <th style="width:130px;">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="prev-items-body"></tbody>
+              </table>
+
+              <!-- INFORMASI PEMBAYARAN & TOTAL -->
+              <div class="bottom-summary">
+                <div class="payment-info">
+                  <div class="payment-title">INFORMASI PEMBAYARAN</div>
+                  <div class="payment-desc">
+                    Pembayaran dapat dilakukan via Tunai di Tempat atau melalui transfer bank ke rekening resmi berikut:
+                  </div>
+                  <table class="bank-table">
+                    <tr>
+                      <td class="bank-label">Atas Nama</td>
+                      <td>: &nbsp;PANDAWA SMART KIDS</td>
+                    </tr>
+                    <tr>
+                      <td class="bank-label">Nama Bank</td>
+                      <td>: &nbsp;Mandiri</td>
+                    </tr>
+                    <tr>
+                      <td class="bank-label">No Rek</td>
+                      <td>: &nbsp;340217899887</td>
+                    </tr>
+                  </table>
+                  <div class="thanks-note">Terimakasih atas kepercayaan bapak/ibu</div>
+                </div>
+
+                <div class="totals-box">
+                  <table class="totals-table">
+                    <tr>
+                      <td class="totals-label">Sub Total Biaya</td>
+                      <td>: <span id="prev-subtotal">Rp. 0</span></td>
+                    </tr>
+                    <tr>
+                      <td class="totals-label">Potongan</td>
+                      <td>: <span id="prev-potongan">Rp. -</span></td>
+                    </tr>
+                    <tr class="total-final-row">
+                      <td>Total</td>
+                      <td>: <span id="prev-total">Rp. 0</span></td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- TANDA TANGAN -->
+              <div class="signature-section">
+                <div class="sig-box">
+                  <div>Penerima</div>
+                  <div class="sig-space"></div>
+                  <div class="sig-name" id="prev-penerima">Admin Pandawa</div>
+                </div>
+                <div class="sig-box">
+                  <div>Wali Murid</div>
+                  <div class="sig-space"></div>
+                  <div class="sig-name" id="prev-waliMurid">....................................</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FOOTER GARIS BIRU KUNING -->
+            <div class="footer-bars">
+              <div class="bar-blue"></div>
+              <div class="bar-yellow" style="margin-bottom:0;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DATABASE REKAP & PENCARIAN KODE NOTA -->
+    <div id="tab-history" class="d-none no-print">
+      <div class="card border-0 shadow-sm p-4">
+        <div class="row align-items-center mb-3 g-2">
+          <div class="col-md-5">
+            <h5 class="fw-bold text-primary mb-0">Database Rekap Tagihan Siswa</h5>
+          </div>
+          <div class="col-md-5">
+            <input type="text" id="search-box" class="form-control" placeholder="Cari Nomor Invoice (INV-0001), NIS, atau Nama Siswa..." oninput="filterHistory()">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-outline-primary w-100" onclick="syncDatabase()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small">
+            <thead class="table-primary">
+              <tr>
+                <th>No. Invoice</th>
+                <th>No. Reg</th>
+                <th>Tanggal</th>
+                <th>Nama Siswa</th>
+                <th>Program</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="8" class="text-center py-4">Memuat data dari Google Sheets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA DI SINI
+    // =========================================================================
+    const SCRIPT_API_URL = 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI';
+
+    let allInvoices = [];
+
+    window.onload = function() {
+      addItemRow('Biaya Pendaftaran', 1, 60000);
+      addItemRow('SPP Bulan Desember', 0, 240000);
+      addItemRow('Modul', 1, 30000);
+      syncDatabase();
+    };
+
+    function switchTab(tab) {
+      document.getElementById('tab-pos').classList.toggle('d-none', tab !== 'pos');
+      document.getElementById('tab-history').classList.toggle('d-none', tab !== 'history');
+      if (tab === 'history') syncDatabase();
+    }
+
+    function formatRp(num) {
+      const n = Number(num) || 0;
+      if (n === 0) return 'Rp. -';
+      return 'Rp. ' + n.toLocaleString('id-ID');
+    }
+
+    function addItemRow(deskripsi = '', jumlah = 1, harga = 0) {
+      const container = document.getElementById('items-container');
+      const div = document.createElement('div');
+      div.className = 'row g-1 mb-1 item-row align-items-center';
+      div.innerHTML = `
+        <div class="col-5">
+          <input type="text" class="form-control form-control-sm it-desc" placeholder="Deskripsi" value="${deskripsi}" required oninput="updatePreview()">
+        </div>
+        <div class="col-2">
+          <input type="number" class="form-control form-control-sm it-qty text-center" min="0" value="${jumlah}" title="Isi 0 jika ingin tampil tanda (-)" oninput="updatePreview()">
+        </div>
+        <div class="col-4">
+          <input type="number" class="form-control form-control-sm it-price text-end" min="0" value="${harga}" required oninput="updatePreview()">
+        </div>
+        <div class="col-1 text-end">
+          <button type="button" class="btn btn-outline-danger btn-sm px-1 py-0" onclick="this.closest('.item-row').remove(); updatePreview();">×</button>
+        </div>
+      `;
+      container.appendChild(div);
+      updatePreview();
+    }
+
+    function collectItems() {
+      const rows = document.querySelectorAll('.item-row');
+      const list = [];
+      rows.forEach(r => {
+        const deskripsi = r.querySelector('.it-desc').value.trim();
+        const jumlah = Number(r.querySelector('.it-qty').value) || 0;
+        const harga = Number(r.querySelector('.it-price').value) || 0;
+        const pengali = jumlah > 0 ? jumlah : 1;
+        if (deskripsi) {
+          list.push({
+            deskripsi,
+            jumlah,
+            harga,
+            subtotal: pengali * harga
+          });
+        }
+      });
+      return list;
+    }
+
+    function updatePreview() {
+      const fields = [
+        'nomorInvoice', 'tanggalTerbit', 'jatuhTempo', 'periodeBelajar',
+        'nomorRegistrasi', 'namaSiswa', 'kelas', 'nomorTlpn',
+        'alamat', 'program', 'jadwalKelas', 'jamKelas', 'penerima'
+      ];
+      fields.forEach(id => {
+        const val = document.getElementById(id).value.trim();
+        const target = document.getElementById('prev-' + id);
+        if (target) target.innerText = val || '-';
+      });
+
+      const wali = document.getElementById('waliMurid').value.trim();
+      document.getElementById('prev-waliMurid').innerText = wali || '....................................';
+
+      const status = document.getElementById('status').value;
+      const stEl = document.getElementById('prev-status');
+      stEl.innerText = status;
+      stEl.className = status === 'LUNAS' ? 'status-text' : 'status-unpaid';
+
+      const items = collectItems();
+      const tbody = document.getElementById('prev-items-body');
+      tbody.innerHTML = '';
+      let subTotal = 0;
+
+      items.forEach((it, idx) => {
+        subTotal += it.subtotal;
+        const qtyDisplay = it.jumlah > 0 ? it.jumlah : '-';
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}.</td>
+            <td>${it.deskripsi}</td>
+            <td style="text-align:center;">${qtyDisplay}</td>
+            <td>${formatRp(it.harga)}</td>
+            <td>${formatRp(it.subtotal)}</td>
+          </tr>
+        `;
+      });
+
+      const potongan = Number(document.getElementById('potongan').value) || 0;
+      const total = Math.max(0, subTotal - potongan);
+
+      document.getElementById('prev-subtotal').innerText = subTotal > 0 ? 'Rp. ' + subTotal.toLocaleString('id-ID') : 'Rp. 0';
+      document.getElementById('prev-potongan').innerText = potongan > 0 ? 'Rp. ' + potongan.toLocaleString('id-ID') : 'Rp. -';
+      document.getElementById('prev-total').innerText = total > 0 ? 'Rp. ' + total.toLocaleString('id-ID') : 'Rp. 0';
+
+      return { items, subTotal, potongan, total };
+    }
+
+    /**
+     * Sinkronisasi Data dari Google Sheets API (GET)
+     */
+    async function syncDatabase() {
+      const badge = document.getElementById('conn-badge');
+      const tbody = document.getElementById('history-tbody');
+
+      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI') {
+        badge.className = 'badge bg-danger';
+        badge.innerText = 'API URL Belum Diisi';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Masukkan URL /exec Google Apps Script pada variabel SCRIPT_API_URL di index.html!</td></tr>';
+        return;
+      }
+
+      badge.className = 'badge bg-warning text-dark';
+      badge.innerText = 'Menyinkronkan...';
+
+      try {
+        const response = await fetch(SCRIPT_API_URL + '?action=getAll');
+        const res = await response.json();
+
+        if (res.success) {
+          badge.className = 'badge bg-success';
+          badge.innerText = 'Terhubung ke Sheets';
+
+          if (res.nextNumbers && document.getElementById('badge-mode').innerText === 'Input Baru') {
+            document.getElementById('nomorInvoice').value = res.nextNumbers.nextInv;
+            document.getElementById('nomorRegistrasi').value = res.nextNumbers.nextNis;
+            updatePreview();
+          }
+
+          allInvoices = res.invoices || [];
+          filterHistory();
+        } else {
+          throw new Error(res.message || 'Gagal membaca data');
+        }
+      } catch (err) {
+        badge.className = 'badge bg-danger';
+        badge.innerText = 'Gagal Koneksi';
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Eror koneksi: ${err.message}</td></tr>`;
+      }
+    }
+
+    /**
+     * Simpan Invoice ke Google Sheets API (POST)
+     */
+    async function handleSave(e) {
+      e.preventDefault();
+      const calc = updatePreview();
+      if (calc.items.length === 0) {
+        alert('Masukkan minimal 1 rincian tagihan!');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true;
+      btn.innerText = '⏳ Menyimpan ke Sheets...';
+
+      const payload = {
+        nomorInvoice: document.getElementById('nomorInvoice').value.trim(),
+        tanggalTerbit: document.getElementById('tanggalTerbit').value.trim(),
+        jatuhTempo: document.getElementById('jatuhTempo').value.trim(),
+        periodeBelajar: document.getElementById('periodeBelajar').value.trim(),
+        status: document.getElementById('status').value,
+        nomorRegistrasi: document.getElementById('nomorRegistrasi').value.trim(),
+        namaSiswa: document.getElementById('namaSiswa').value.trim(),
+        kelas: document.getElementById('kelas').value.trim(),
+        nomorTlpn: document.getElementById('nomorTlpn').value.trim(),
+        alamat: document.getElementById('alamat').value.trim(),
+        program: document.getElementById('program').value.trim(),
+        jadwalKelas: document.getElementById('jadwalKelas').value.trim(),
+        jamKelas: document.getElementById('jamKelas').value.trim(),
+        items: calc.items,
+        subTotal: calc.subTotal,
+        potongan: calc.potongan,
+        total: calc.total,
+        penerima: document.getElementById('penerima').value.trim(),
+        waliMurid: document.getElementById('waliMurid').value.trim()
+      };
+
+      try {
+        const response = await fetch(SCRIPT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const res = await response.json();
+
+        if (res.success) {
+          alert('✅ Invoice ' + res.savedInv + ' berhasil tersimpan ke Google Sheets!');
+          resetForm(res.nextNumbers?.nextInv, res.nextNumbers?.nextNis);
+          syncDatabase();
+        } else {
+          alert(res.message);
+        }
+      } catch (err) {
+        alert('Terjadi eror saat menyimpan: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '💾 SIMPAN KE REKAP & RESET';
+      }
+    }
+
+    function resetForm(nextInv = null, nextNis = null) {
+      document.getElementById('namaSiswa').value = '';
+      document.getElementById('nomorTlpn').value = '';
+      document.getElementById('alamat').value = '';
+      document.getElementById('waliMurid').value = '';
+      document.getElementById('potongan').value = 0;
+
+      document.getElementById('badge-mode').innerText = 'Input Baru';
+      document.getElementById('badge-mode').className = 'badge bg-info text-dark';
+      document.getElementById('btn-save').classList.remove('d-none');
+
+      if (nextInv && nextNis) {
+        document.getElementById('nomorInvoice').value = nextInv;
+        document.getElementById('nomorRegistrasi').value = nextNis;
+        updatePreview();
+      } else {
+        syncDatabase();
+      }
+    }
+
+    function renderHistory(list) {
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada data invoice tersimpan atau tidak ditemukan.</td></tr>';
+        return;
+      }
+
+      list.forEach(inv => {
+        const badge = inv.status === 'LUNAS' ? 'bg-success' : 'bg-danger';
+        tbody.innerHTML += `
+          <tr>
+            <td class="fw-bold text-primary">${inv.nomorInvoice}</td>
+            <td>${inv.nomorRegistrasi}</td>
+            <td>${inv.tanggalTerbit}</td>
+            <td class="fw-semibold">${inv.namaSiswa}</td>
+            <td>${inv.program}</td>
+            <td class="fw-bold">Rp. ${Number(inv.total).toLocaleString('id-ID')}</td>
+            <td><span class="badge ${badge}">${inv.status}</span></td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-primary" onclick="loadOldInvoice('${inv.nomorInvoice}')">👁️ Buka Nota</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function filterHistory() {
+      const q = document.getElementById('search-box').value.toLowerCase().trim();
+      if (!q) {
+        renderHistory(allInvoices);
+        return;
+      }
+      const filtered = allInvoices.filter(x =>
+        String(x.nomorInvoice).toLowerCase().includes(q) ||
+        String(x.nomorRegistrasi).toLowerCase().includes(q) ||
+        String(x.namaSiswa).toLowerCase().includes(q)
+      );
+      renderHistory(filtered);
+    }
+
+    function loadOldInvoice(noInv) {
+      const inv = allInvoices.find(x => x.nomorInvoice === noInv);
+      if (!inv) return;
+
+      switchTab('pos');
+      document.getElementById('badge-mode').innerText = 'Cetak Ulang Nota';
+      document.getElementById('badge-mode').className = 'badge bg-warning text-dark';
+      document.getElementById('btn-save').classList.add('d-none');
+
+      document.getElementById('nomorInvoice').value = inv.nomorInvoice;
+      document.getElementById('tanggalTerbit').value = inv.tanggalTerbit;
+      document.getElementById('jatuhTempo').value = inv.jatuhTempo;
+      document.getElementById('periodeBelajar').value = inv.periodeBelajar;
+      document.getElementById('status').value = inv.status;
+      document.getElementById('nomorRegistrasi').value = inv.nomorRegistrasi;
+      document.getElementById('namaSiswa').value = inv.namaSiswa;
+      document.getElementById('kelas').value = inv.kelas;
+      document.getElementById('nomorTlpn').value = inv.nomorTlpn;
+      document.getElementById('alamat').value = inv.alamat;
+      document.getElementById('program').value = inv.program;
+      document.getElementById('jadwalKelas').value = inv.jadwalKelas;
+      document.getElementById('jamKelas').value = inv.jamKelas;
+      document.getElementById('potongan').value = inv.potongan;
+      document.getElementById('penerima').value = inv.penerima;
+      document.getElementById('waliMurid').value = inv.waliMurid;
+
+      document.getElementById('items-container').innerHTML = '';
+      inv.items.forEach(it => addItemRow(it.deskripsi, it.jumlah, it.harga));
+      updatePreview();
+    }
+  </script>
+</body>
+</html>
