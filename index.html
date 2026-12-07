@@ -1026,7 +1026,7 @@
 
       if (!SCRIPT_API_URL || SCRIPT_API_URL === 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec') {
         badge.className = 'badge bg-danger';
-        badge.innerText = 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec'';
+        badge.innerText = 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec';
         tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Masukkan URL /exec Google Apps Script pada variabel SCRIPT_API_URL di index.html!</td></tr>';
         return;
       }
@@ -1035,7 +1035,7 @@
       badge.innerText = 'Menyinkronkan...';
 
       try {
-        const response = await fetch(SCRIPT_API_URL + '?action=getAll');
+        const response = await fetch(SCRIPT_API_URL),
         const res = await response.json();
 
         if (res.success) {
