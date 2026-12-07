@@ -807,17 +807,11 @@
   </div>
 
   <script>
-    // =========================================================================
-    // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA DI SINI
-    // =========================================================================
     const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec';
 
     let allInvoices = [];
     let isViewOldMode = false;
 
-    /**
-     * Menghitung skala otomatis kertas A4 agar pas penuh di layar ponsel portrait
-     */
     function fitInvoicePreview() {
       const scaler = document.getElementById('preview-scaler');
       const stage = document.getElementById('scale-stage');
@@ -825,7 +819,7 @@
       if (!scaler || !stage || !paper) return;
 
       const availableWidth = scaler.clientWidth;
-      const paperWidth = paper.offsetWidth; // ~794px (210mm)
+      const paperWidth = paper.offsetWidth;
 
       if (availableWidth > 0 && availableWidth < paperWidth) {
         const scale = availableWidth / paperWidth;
@@ -1024,18 +1018,11 @@
       const badge = document.getElementById('conn-badge');
       const tbody = document.getElementById('history-tbody');
 
-      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec') {
-        badge.className = 'badge bg-danger';
-        badge.innerText = 'https://script.google.com/macros/s/AKfycbxyzYcj1lGGZTYe428rM3wNutivcRx3_fm6kcJ_oBklYFOaDbAxZc_GO-6TP0kt7bAXnw/exec';
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Masukkan URL /exec Google Apps Script pada variabel SCRIPT_API_URL di index.html!</td></tr>';
-        return;
-      }
-
       badge.className = 'badge bg-warning text-dark';
       badge.innerText = 'Menyinkronkan...';
 
       try {
-        const response = await fetch(SCRIPT_API_URL),
+        const response = await fetch(SCRIPT_API_URL + '?action=getAll');
         const res = await response.json();
 
         if (res.success) {
@@ -1102,7 +1089,7 @@
       };
 
       try {
-        const response = await fetch(SCRIPT_API_URL), {
+        const response = await fetch(SCRIPT_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
