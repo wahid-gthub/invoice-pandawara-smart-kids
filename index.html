@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>INVOICE - Pandawa Smart Kids</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Invoice - Pandawa Smart Kids</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -14,6 +14,46 @@
       background-color: #eef2f6;
       font-family: 'Poppins', sans-serif;
       color: #222;
+      overflow-x: hidden;
+    }
+
+    /* ================= NAVBAR RESPONSIVE HP & PC ================= */
+    .app-navbar {
+      padding: 10px 14px;
+    }
+    .app-title {
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    @media (max-width: 576px) {
+      .app-title {
+        font-size: 14px;
+      }
+      .nav-actions {
+        width: 100%;
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .nav-actions .btn {
+        flex: 1;
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+    }
+
+    /* ================= PEMBUNGKUS PREVIEW RESPONSIVE ================= */
+    .preview-scaler {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 20px;
+    }
+    .scale-stage {
+      width: 210mm;
+      transform-origin: top left;
+      flex-shrink: 0;
     }
 
     /* ================= DESAIN KERTAS INVOICE A4 ================= */
@@ -329,12 +369,6 @@
       right: 16mm;
     }
 
-    /* Responsive Preview di Layar */
-    .preview-scaler {
-      overflow-x: auto;
-      padding-bottom: 20px;
-    }
-
     /* ================= MODE CETAK / PRINT PDF ================= */
     @media print {
       @page {
@@ -352,6 +386,13 @@
       .preview-scaler {
         overflow: visible !important;
         padding: 0 !important;
+        display: block !important;
+        height: auto !important;
+      }
+      .scale-stage {
+        transform: none !important;
+        width: 210mm !important;
+        height: auto !important;
       }
       #invoice-paper {
         box-shadow: none !important;
@@ -365,25 +406,25 @@
 <body>
 
   <!-- NAVBAR APLIKASI (TIDAK IKUT TERCETAK) -->
-  <nav class="navbar navbar-dark bg-primary shadow-sm mb-3 no-print">
-    <div class="container-fluid px-4">
-      <div class="d-flex align-items-center gap-2">
-        <span class="navbar-brand fw-bold mb-0">🎓 Invoice — Pandawa Smart Kids</span>
-        <span id="conn-badge" class="badge bg-warning text-dark">Menghubungkan...</span>
+  <nav class="navbar navbar-dark bg-primary shadow-sm mb-3 no-print app-navbar">
+    <div class="container-fluid px-2 px-md-4 d-flex flex-wrap justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="navbar-brand fw-bold mb-0 app-title">🎓 Invoice — Pandawa Smart Kids</span>
+        <span id="conn-badge" class="badge bg-warning text-dark" style="font-size: 11px;">Menghubungkan...</span>
       </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-light btn-sm fw-semibold" onclick="switchTab('pos'); resetForm();">+ Buat Invoice Baru</button>
-        <button class="btn btn-warning btn-sm fw-semibold" onclick="switchTab('history')">🔍 Cari & Cetak Ulang Nota</button>
+      <div class="nav-actions d-flex gap-2">
+        <button class="btn btn-light btn-sm fw-semibold" onclick="switchTab('pos'); resetForm();">+ Buat Invoice</button>
+        <button class="btn btn-warning btn-sm fw-semibold" onclick="switchTab('history')">🔍 Cari Nota</button>
       </div>
     </div>
   </nav>
 
-  <div class="container-fluid px-3">
+  <div class="container-fluid px-2 px-md-3">
     <!-- TAB 1: FORM INPUT & PREVIEW NOTA A4 -->
     <div id="tab-pos" class="row g-3">
       <!-- PANEL KIRI: FORM INPUT -->
       <div class="col-xl-4 col-lg-5 no-print">
-        <div class="card border-0 shadow-sm p-3 mb-4">
+        <div class="card border-0 shadow-sm p-3 mb-2">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold mb-0 text-primary">Input Data Invoice</h6>
             <span id="badge-mode" class="badge bg-info text-dark">Input Baru</span>
@@ -405,7 +446,7 @@
               </div>
             </div>
 
-            <!-- Kolom Tanggal Pelunasan (Muncul saat LUNAS / Update Pelunasan) -->
+            <!-- Kolom Tanggal Pelunasan -->
             <div id="pelunasan-group" class="mb-2">
               <label class="form-label small fw-semibold mb-1 text-success">Tanggal Pelunasan</label>
               <input type="text" id="tanggalPelunasan" class="form-control form-control-sm border-success" placeholder="Contoh: 07 Desember 2026" oninput="updatePreview()">
@@ -503,12 +544,10 @@
             </div>
 
             <div class="d-flex flex-column gap-2">
-              <!-- Tombol Simpan Baru -->
               <button type="submit" id="btn-save" class="btn btn-primary btn-sm w-100 fw-bold py-2">
                 💾 SIMPAN KE REKAP & RESET
               </button>
 
-              <!-- Tombol Update Pelunasan (Muncul saat membuka nota lama) -->
               <button type="button" id="btn-update-lunas" class="btn btn-success btn-sm w-100 fw-bold py-2 d-none" onclick="handleUpdateLunas()">
                 ✅ TANDAI LUNAS & SIMPAN TANGGAL
               </button>
@@ -521,206 +560,208 @@
         </div>
       </div>
 
-      <!-- PANEL KANAN: PREVIEW INVOICE FINAL -->
+      <!-- PANEL KANAN: PREVIEW INVOICE FINAL (AUTO-FIT DI LAYAR HP) -->
       <div class="col-xl-8 col-lg-7">
-        <div class="d-flex justify-content-between align-items-center mb-2 no-print">
-          <span class="small fw-semibold text-muted">Preview Desain Final (Ukuran Kertas A4)</span>
-          <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="window.print()">
-            🖨️ Cetak Nota / Simpan PDF
+        <div class="d-flex justify-content-between align-items-center mb-2 gap-2 no-print">
+          <span class="small fw-semibold text-muted">Preview Nota A4 (Otomatis Sesuai Layar)</span>
+          <button type="button" class="btn btn-success btn-sm fw-bold px-3 flex-shrink-0" onclick="window.print()">
+            🖨️ Cetak / PDF
           </button>
         </div>
 
-        <div class="preview-scaler">
-          <div id="invoice-paper">
-            <!-- Watermark Tengah -->
-            <div class="watermark-bg">
-              <img id="watermark-logo" src="LOGO BIMBEL PANDAWA (2).png" alt="Watermark Pandawa Smart Kids">
-            </div>
-
-            <div class="invoice-content">
-              <!-- KOP SURAT -->
-              <div class="kop-wrapper">
-                <div class="kop-logo-box">
-                  <img id="main-logo" src="LOGO BIMBEL PANDAWA (2).png" alt="Logo Pandawa Smart Kids">
-                </div>
-                <div class="kop-divider"></div>
-                <div class="kop-text">
-                  <div class="kop-sub-top">PIMPINAN PUSAT / LEMBAGA BIMBINGAN BELAJAR</div>
-                  <h1 class="kop-title">PANDAWA SMART KIDS</h1>
-                  <div class="kop-tagline">Bimbingan Belajar Unggulan - Pintar Itu Keren, Rajin Itu Gaya!</div>
-                  <div class="kop-address">
-                    Jln. Mangga, Kujosari, Purwomartani, Kalasan, Sleman, DIY &bull; <strong>Telp/WA : 0888-0777-6026</strong><br>
-                    <strong>Email :</strong> pandawasmartkids@gmail.com
-                  </div>
-                </div>
+        <div class="preview-scaler" id="preview-scaler">
+          <div class="scale-stage" id="scale-stage">
+            <div id="invoice-paper">
+              <!-- Watermark Tengah -->
+              <div class="watermark-bg">
+                <img id="watermark-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Watermark Pandawa Smart Kids">
               </div>
 
-              <!-- GARIS PEMBATAS BIRU & KUNING -->
-              <div class="bar-blue"></div>
-              <div class="bar-yellow"></div>
+              <div class="invoice-content">
+                <!-- KOP SURAT -->
+                <div class="kop-wrapper">
+                  <div class="kop-logo-box">
+                    <img id="main-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Logo Pandawa Smart Kids">
+                  </div>
+                  <div class="kop-divider"></div>
+                  <div class="kop-text">
+                    <div class="kop-sub-top">PIMPINAN PUSAT / LEMBAGA BIMBINGAN BELAJAR</div>
+                    <h1 class="kop-title">PANDAWA SMART KIDS</h1>
+                    <div class="kop-tagline">Bimbingan Belajar Unggulan - Pintar Itu Keren, Rajin Itu Gaya!</div>
+                    <div class="kop-address">
+                      Jln. Mangga, Kujosari, Purwomartani, Kalasan, Sleman, DIY &bull; <strong>Telp/WA : 0888-0777-6026</strong><br>
+                      <strong>Email :</strong> pandawasmartkids@gmail.com
+                    </div>
+                  </div>
+                </div>
 
-              <!-- JUDUL INVOICE & META KANAN -->
-              <div class="meta-section">
-                <div class="invoice-badge-box">INVOICE</div>
-                <table class="meta-table">
-                  <tr>
-                    <td class="meta-label">Nomor Invoice</td>
-                    <td class="meta-sep">:</td>
-                    <td id="prev-nomorInvoice">INV-0001</td>
-                  </tr>
-                  <tr>
-                    <td class="meta-label">Tanggal Terbit</td>
-                    <td class="meta-sep">:</td>
-                    <td id="prev-tanggalTerbit">-</td>
-                  </tr>
-                  <tr>
-                    <td class="meta-label">Jatuh Tempo</td>
-                    <td class="meta-sep">:</td>
-                    <td id="prev-jatuhTempo">-</td>
-                  </tr>
-                  <tr>
-                    <td class="meta-label">Periode Belajar</td>
-                    <td class="meta-sep">:</td>
-                    <td id="prev-periodeBelajar">Bulan / Semester</td>
-                  </tr>
-                  <tr>
-                    <td class="meta-label">Status</td>
-                    <td class="meta-sep">:</td>
-                    <td id="prev-status" class="status-text">LUNAS</td>
-                  </tr>
+                <!-- GARIS PEMBATAS BIRU & KUNING -->
+                <div class="bar-blue"></div>
+                <div class="bar-yellow"></div>
+
+                <!-- JUDUL INVOICE & META KANAN -->
+                <div class="meta-section">
+                  <div class="invoice-badge-box">INVOICE</div>
+                  <table class="meta-table">
+                    <tr>
+                      <td class="meta-label">Nomor Invoice</td>
+                      <td class="meta-sep">:</td>
+                      <td id="prev-nomorInvoice">INV-0001</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-label">Tanggal Terbit</td>
+                      <td class="meta-sep">:</td>
+                      <td id="prev-tanggalTerbit">-</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-label">Jatuh Tempo</td>
+                      <td class="meta-sep">:</td>
+                      <td id="prev-jatuhTempo">-</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-label">Periode Belajar</td>
+                      <td class="meta-sep">:</td>
+                      <td id="prev-periodeBelajar">Bulan / Semester</td>
+                    </tr>
+                    <tr>
+                      <td class="meta-label">Status</td>
+                      <td class="meta-sep">:</td>
+                      <td id="prev-status" class="status-text">LUNAS</td>
+                    </tr>
+                  </table>
+                </div>
+
+                <!-- DATA SISWA & TAGIHAN -->
+                <div class="section-heading">DATA SISWA &amp; TAGIHAN</div>
+                <div class="student-box">
+                  <div class="student-col">
+                    <table class="student-table">
+                      <tr>
+                        <td class="st-label">Nomor Registrasi</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-nomorRegistrasi">NIS-001</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label">Nama Siswa</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-namaSiswa">-</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label">Kelas</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-kelas">SD</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label">Nomor Tlpn</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-nomorTlpn">-</td>
+                      </tr>
+                    </table>
+                  </div>
+
+                  <div class="student-col">
+                    <table class="student-table">
+                      <tr>
+                        <td class="st-label">Alamat</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-alamat">-</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label">Program</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-program">Semesteran</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label">Jadwal Kelas</td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-jadwalKelas">Senin | Rabu | Jum'at</td>
+                      </tr>
+                      <tr>
+                        <td class="st-label"></td>
+                        <td class="st-sep">:</td>
+                        <td id="prev-jamKelas">09.00 - 10.00</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- RINCIAN TAGIHAN -->
+                <div class="section-heading">RINCIAN TAGIHAN</div>
+                <table class="items-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Deskripsi</th>
+                      <th style="text-align:center; width:90px;">Jumlah</th>
+                      <th style="width:130px;">Harga Satuan</th>
+                      <th style="width:130px;">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prev-items-body"></tbody>
                 </table>
-              </div>
 
-              <!-- DATA SISWA & TAGIHAN -->
-              <div class="section-heading">DATA SISWA &amp; TAGIHAN</div>
-              <div class="student-box">
-                <div class="student-col">
-                  <table class="student-table">
-                    <tr>
-                      <td class="st-label">Nomor Registrasi</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-nomorRegistrasi">NIS-001</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label">Nama Siswa</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-namaSiswa">-</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label">Kelas</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-kelas">SD</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label">Nomor Tlpn</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-nomorTlpn">-</td>
-                    </tr>
-                  </table>
-                </div>
-
-                <div class="student-col">
-                  <table class="student-table">
-                    <tr>
-                      <td class="st-label">Alamat</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-alamat">-</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label">Program</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-program">Semesteran</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label">Jadwal Kelas</td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-jadwalKelas">Senin | Rabu | Jum'at</td>
-                    </tr>
-                    <tr>
-                      <td class="st-label"></td>
-                      <td class="st-sep">:</td>
-                      <td id="prev-jamKelas">09.00 - 10.00</td>
-                    </tr>
-                  </table>
-                </div>
-              </div>
-
-              <!-- RINCIAN TAGIHAN -->
-              <div class="section-heading">RINCIAN TAGIHAN</div>
-              <table class="items-table">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Deskripsi</th>
-                    <th style="text-align:center; width:90px;">Jumlah</th>
-                    <th style="width:130px;">Harga Satuan</th>
-                    <th style="width:130px;">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody id="prev-items-body"></tbody>
-              </table>
-
-              <!-- INFORMASI PEMBAYARAN & TOTAL -->
-              <div class="bottom-summary">
-                <div class="payment-info">
-                  <div class="payment-title">INFORMASI PEMBAYARAN</div>
-                  <div class="payment-desc">
-                    Pembayaran dapat dilakukan via Tunai di Tempat atau melalui transfer bank ke rekening resmi berikut:
+                <!-- INFORMASI PEMBAYARAN & TOTAL -->
+                <div class="bottom-summary">
+                  <div class="payment-info">
+                    <div class="payment-title">INFORMASI PEMBAYARAN</div>
+                    <div class="payment-desc">
+                      Pembayaran dapat dilakukan via Tunai di Tempat atau melalui transfer bank ke rekening resmi berikut:
+                    </div>
+                    <table class="bank-table">
+                      <tr>
+                        <td class="bank-label">Atas Nama</td>
+                        <td>: &nbsp;PANDAWA SMART KIDS</td>
+                      </tr>
+                      <tr>
+                        <td class="bank-label">Nama Bank</td>
+                        <td>: &nbsp;Mandiri</td>
+                      </tr>
+                      <tr>
+                        <td class="bank-label">No Rek</td>
+                        <td>: &nbsp;340217899887</td>
+                      </tr>
+                    </table>
+                    <div class="thanks-note">Terimakasih atas kepercayaan bapak/ibu</div>
                   </div>
-                  <table class="bank-table">
-                    <tr>
-                      <td class="bank-label">Atas Nama</td>
-                      <td>: &nbsp;PANDAWA SMART KIDS</td>
-                    </tr>
-                    <tr>
-                      <td class="bank-label">Nama Bank</td>
-                      <td>: &nbsp;Mandiri</td>
-                    </tr>
-                    <tr>
-                      <td class="bank-label">No Rek</td>
-                      <td>: &nbsp;340217899887</td>
-                    </tr>
-                  </table>
-                  <div class="thanks-note">Terimakasih atas kepercayaan bapak/ibu</div>
+
+                  <div class="totals-box">
+                    <table class="totals-table">
+                      <tr>
+                        <td class="totals-label">Sub Total Biaya</td>
+                        <td>: <span id="prev-subtotal">Rp. 0</span></td>
+                      </tr>
+                      <tr>
+                        <td class="totals-label">Potongan</td>
+                        <td>: <span id="prev-potongan">Rp. -</span></td>
+                      </tr>
+                      <tr class="total-final-row">
+                        <td>Total</td>
+                        <td>: <span id="prev-total">Rp. 0</span></td>
+                      </tr>
+                    </table>
+                  </div>
                 </div>
 
-                <div class="totals-box">
-                  <table class="totals-table">
-                    <tr>
-                      <td class="totals-label">Sub Total Biaya</td>
-                      <td>: <span id="prev-subtotal">Rp. 0</span></td>
-                    </tr>
-                    <tr>
-                      <td class="totals-label">Potongan</td>
-                      <td>: <span id="prev-potongan">Rp. -</span></td>
-                    </tr>
-                    <tr class="total-final-row">
-                      <td>Total</td>
-                      <td>: <span id="prev-total">Rp. 0</span></td>
-                    </tr>
-                  </table>
+                <!-- TANDA TANGAN -->
+                <div class="signature-section">
+                  <div class="sig-box">
+                    <div>Penerima</div>
+                    <div class="sig-space"></div>
+                    <div class="sig-name" id="prev-penerima">Admin Pandawa</div>
+                  </div>
+                  <div class="sig-box">
+                    <div>Wali Murid</div>
+                    <div class="sig-space"></div>
+                    <div class="sig-name" id="prev-waliMurid">....................................</div>
+                  </div>
                 </div>
               </div>
 
-              <!-- TANDA TANGAN -->
-              <div class="signature-section">
-                <div class="sig-box">
-                  <div>Penerima</div>
-                  <div class="sig-space"></div>
-                  <div class="sig-name" id="prev-penerima">Admin Pandawa</div>
-                </div>
-                <div class="sig-box">
-                  <div>Wali Murid</div>
-                  <div class="sig-space"></div>
-                  <div class="sig-name" id="prev-waliMurid">....................................</div>
-                </div>
+              <!-- FOOTER GARIS BIRU KUNING -->
+              <div class="footer-bars">
+                <div class="bar-blue"></div>
+                <div class="bar-yellow" style="margin-bottom:0;"></div>
               </div>
-            </div>
-
-            <!-- FOOTER GARIS BIRU KUNING -->
-            <div class="footer-bars">
-              <div class="bar-blue"></div>
-              <div class="bar-yellow" style="margin-bottom:0;"></div>
             </div>
           </div>
         </div>
@@ -729,21 +770,21 @@
 
     <!-- TAB 2: DATABASE REKAP & PENCARIAN KODE NOTA -->
     <div id="tab-history" class="d-none no-print">
-      <div class="card border-0 shadow-sm p-4">
+      <div class="card border-0 shadow-sm p-3 p-md-4">
         <div class="row align-items-center mb-3 g-2">
-          <div class="col-md-5">
+          <div class="col-12 col-md-5">
             <h5 class="fw-bold text-primary mb-0">Database Rekap Tagihan Siswa</h5>
           </div>
-          <div class="col-md-5">
-            <input type="text" id="search-box" class="form-control" placeholder="Cari Nomor Invoice (INV-0001), NIS, atau Nama Siswa..." oninput="filterHistory()">
+          <div class="col-8 col-md-5">
+            <input type="text" id="search-box" class="form-control form-control-sm" placeholder="Cari INV, NIS, atau Nama..." oninput="filterHistory()">
           </div>
-          <div class="col-md-2">
-            <button class="btn btn-outline-primary w-100" onclick="syncDatabase()">🔄 Refresh</button>
+          <div class="col-4 col-md-2">
+            <button class="btn btn-outline-primary btn-sm w-100" onclick="syncDatabase()">🔄 Refresh</button>
           </div>
         </div>
 
         <div class="table-responsive">
-          <table class="table table-hover align-middle small">
+          <table class="table table-hover align-middle small text-nowrap">
             <thead class="table-primary">
               <tr>
                 <th>No. Invoice</th>
@@ -769,10 +810,43 @@
     // =========================================================================
     // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA DI SINI
     // =========================================================================
-    const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMdZ20SZYtCWR5mVfVyXnqexMbJx_EKWVQFUZHsHF0x-_-FB7Xz-j15U-y_rBC5hc7bA/exec';
+    const SCRIPT_API_URL = 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI';
 
     let allInvoices = [];
     let isViewOldMode = false;
+
+    /**
+     * Menghitung skala otomatis kertas A4 agar pas penuh di layar ponsel portrait
+     */
+    function fitInvoicePreview() {
+      const scaler = document.getElementById('preview-scaler');
+      const stage = document.getElementById('scale-stage');
+      const paper = document.getElementById('invoice-paper');
+      if (!scaler || !stage || !paper) return;
+
+      const availableWidth = scaler.clientWidth;
+      const paperWidth = paper.offsetWidth; // ~794px (210mm)
+
+      if (availableWidth > 0 && availableWidth < paperWidth) {
+        const scale = availableWidth / paperWidth;
+        stage.style.transform = `scale(${scale})`;
+        scaler.style.justifyContent = 'flex-start';
+        scaler.style.height = (paper.offsetHeight * scale + 16) + 'px';
+      } else {
+        stage.style.transform = 'none';
+        scaler.style.justifyContent = 'center';
+        scaler.style.height = 'auto';
+      }
+    }
+
+    window.addEventListener('resize', fitInvoicePreview);
+    window.addEventListener('beforeprint', function() {
+      const stage = document.getElementById('scale-stage');
+      const scaler = document.getElementById('preview-scaler');
+      if (stage) stage.style.transform = 'none';
+      if (scaler) scaler.style.height = 'auto';
+    });
+    window.addEventListener('afterprint', fitInvoicePreview);
 
     function getTodayIndo() {
       const bulan = [
@@ -802,13 +876,18 @@
       addItemRow('Biaya Pendaftaran', 1, 60000);
       addItemRow('SPP Bulan Desember', 0, 240000);
       addItemRow('Modul', 1, 30000);
+      fitInvoicePreview();
       syncDatabase();
     };
 
     function switchTab(tab) {
       document.getElementById('tab-pos').classList.toggle('d-none', tab !== 'pos');
       document.getElementById('tab-history').classList.toggle('d-none', tab !== 'history');
-      if (tab === 'history') syncDatabase();
+      if (tab === 'pos') {
+        setTimeout(fitInvoicePreview, 50);
+      } else if (tab === 'history') {
+        syncDatabase();
+      }
     }
 
     function formatRp(num) {
@@ -937,17 +1016,15 @@
       document.getElementById('prev-potongan').innerText = potongan > 0 ? 'Rp. ' + potongan.toLocaleString('id-ID') : 'Rp. -';
       document.getElementById('prev-total').innerText = total > 0 ? 'Rp. ' + total.toLocaleString('id-ID') : 'Rp. 0';
 
+      fitInvoicePreview();
       return { items, subTotal, potongan, total };
     }
 
-    /**
-     * Sinkronisasi Data dari Google Sheets API (GET)
-     */
     async function syncDatabase() {
       const badge = document.getElementById('conn-badge');
       const tbody = document.getElementById('history-tbody');
 
-      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'https://script.google.com/macros/library/d/1XPKQNJTNKHD_a360UX_y4SaQ2RIVDdX6uClTag7Sos6rA2NPkxIauTmb/7') {
+      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI') {
         badge.className = 'badge bg-danger';
         badge.innerText = 'API URL Belum Diisi';
         tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Masukkan URL /exec Google Apps Script pada variabel SCRIPT_API_URL di index.html!</td></tr>';
@@ -983,9 +1060,6 @@
       }
     }
 
-    /**
-     * Simpan Invoice Baru ke Google Sheets (POST)
-     */
     async function handleSave(e) {
       e.preventDefault();
       const calc = updatePreview();
@@ -1050,9 +1124,6 @@
       }
     }
 
-    /**
-     * Update Status Pelunasan Nota Lama ke Google Sheets (POST)
-     */
     async function handleUpdateLunas() {
       const noInv = document.getElementById('nomorInvoice').value.trim();
       const tglLunas = document.getElementById('tanggalPelunasan').value.trim() || getTodayIndo();
@@ -1143,7 +1214,7 @@
             <td><span class="badge ${badge}">${inv.status}</span></td>
             <td class="small text-muted">${tglLunasText}</td>
             <td class="text-center">
-              <button class="btn btn-sm btn-outline-primary" onclick="loadOldInvoice('${inv.nomorInvoice}')">👁️ Buka Nota</button>
+              <button class="btn btn-sm btn-outline-primary" onclick="loadOldInvoice('${inv.nomorInvoice}')">👁️ Buka</button>
             </td>
           </tr>
         `;
@@ -1193,7 +1264,6 @@
       document.getElementById('penerima').value = inv.penerima;
       document.getElementById('waliMurid').value = inv.waliMurid;
 
-      // Jika belum lunas, siapkan tanggal hari ini di kolom Tanggal Pelunasan agar siap diklik Lunas
       if (inv.status !== 'LUNAS') {
         document.getElementById('tanggalPelunasan').value = getTodayIndo();
         document.getElementById('pelunasan-group').classList.remove('d-none');
@@ -1205,6 +1275,7 @@
       document.getElementById('items-container').innerHTML = '';
       inv.items.forEach(it => addItemRow(it.deskripsi, it.jumlah, it.harga));
       updatePreview();
+      window.scrollTo({ top: document.getElementById('preview-scaler').offsetTop - 20, behavior: 'smooth' });
     }
   </script>
 </body>
