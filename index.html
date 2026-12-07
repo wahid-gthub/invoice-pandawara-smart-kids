@@ -947,7 +947,7 @@
       const badge = document.getElementById('conn-badge');
       const tbody = document.getElementById('history-tbody');
 
-      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI') {
+      if (!SCRIPT_API_URL || SCRIPT_API_URL === 'https://script.google.com/macros/library/d/1XPKQNJTNKHD_a360UX_y4SaQ2RIVDdX6uClTag7Sos6rA2NPkxIauTmb/7') {
         badge.className = 'badge bg-danger';
         badge.innerText = 'API URL Belum Diisi';
         tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger fw-bold">Masukkan URL /exec Google Apps Script pada variabel SCRIPT_API_URL di index.html!</td></tr>';
