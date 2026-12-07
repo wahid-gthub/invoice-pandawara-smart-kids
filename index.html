@@ -372,7 +372,7 @@
         <span id="conn-badge" class="badge bg-warning text-dark">Menghubungkan...</span>
       </div>
       <div class="d-flex gap-2">
-        <button class="btn btn-light btn-sm fw-semibold" onclick="switchTab('pos')">+ Buat Invoice Baru</button>
+        <button class="btn btn-light btn-sm fw-semibold" onclick="switchTab('pos'); resetForm();">+ Buat Invoice Baru</button>
         <button class="btn btn-warning btn-sm fw-semibold" onclick="switchTab('history')">🔍 Cari & Cetak Ulang Nota</button>
       </div>
     </div>
@@ -397,7 +397,7 @@
               </div>
               <div class="col-6">
                 <label class="form-label small fw-semibold mb-1">Status</label>
-                <select id="status" class="form-select form-select-sm fw-bold" onchange="updatePreview()">
+                <select id="status" class="form-select form-select-sm fw-bold" onchange="onStatusChange()">
                   <option value="LUNAS">LUNAS</option>
                   <option value="BELUM LUNAS">BELUM LUNAS</option>
                   <option value="DP / SEBAGIAN">DP / SEBAGIAN</option>
@@ -405,14 +405,20 @@
               </div>
             </div>
 
+            <!-- Kolom Tanggal Pelunasan (Muncul saat LUNAS / Update Pelunasan) -->
+            <div id="pelunasan-group" class="mb-2">
+              <label class="form-label small fw-semibold mb-1 text-success">Tanggal Pelunasan</label>
+              <input type="text" id="tanggalPelunasan" class="form-control form-control-sm border-success" placeholder="Contoh: 07 Desember 2026" oninput="updatePreview()">
+            </div>
+
             <div class="row g-2 mb-2">
               <div class="col-6">
                 <label class="form-label small fw-semibold mb-1">Tanggal Terbit</label>
-                <input type="text" id="tanggalTerbit" class="form-control form-control-sm" value="12 Desember 2026" oninput="updatePreview()">
+                <input type="text" id="tanggalTerbit" class="form-control form-control-sm" oninput="syncPelunasanIfNew(); updatePreview();">
               </div>
               <div class="col-6">
                 <label class="form-label small fw-semibold mb-1">Jatuh Tempo</label>
-                <input type="text" id="jatuhTempo" class="form-control form-control-sm" value="25 Desember 2026" oninput="updatePreview()">
+                <input type="text" id="jatuhTempo" class="form-control form-control-sm" oninput="updatePreview()">
               </div>
             </div>
 
@@ -496,12 +502,19 @@
               <input type="text" id="waliMurid" class="form-control form-control-sm" placeholder="Nama orang tua / wali murid" oninput="updatePreview()">
             </div>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-column gap-2">
+              <!-- Tombol Simpan Baru -->
               <button type="submit" id="btn-save" class="btn btn-primary btn-sm w-100 fw-bold py-2">
                 💾 SIMPAN KE REKAP & RESET
               </button>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-2" onclick="resetForm()">
-                Reset
+
+              <!-- Tombol Update Pelunasan (Muncul saat membuka nota lama) -->
+              <button type="button" id="btn-update-lunas" class="btn btn-success btn-sm w-100 fw-bold py-2 d-none" onclick="handleUpdateLunas()">
+                ✅ TANDAI LUNAS & SIMPAN TANGGAL
+              </button>
+
+              <button type="button" class="btn btn-outline-secondary btn-sm py-1" onclick="resetForm()">
+                Reset / Buat Baru
               </button>
             </div>
           </form>
@@ -521,14 +534,14 @@
           <div id="invoice-paper">
             <!-- Watermark Tengah -->
             <div class="watermark-bg">
-              <img id="watermark-logo" src="LOGO BIMBEL PANDAWA (2).png" alt="Watermark Pandawa Smart Kids">
+              <img id="watermark-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Watermark Pandawa Smart Kids">
             </div>
 
             <div class="invoice-content">
               <!-- KOP SURAT -->
               <div class="kop-wrapper">
                 <div class="kop-logo-box">
-                  <img id="main-logo" src="LOGO BIMBEL PANDAWA (2).png" alt="Logo Pandawa Smart Kids">
+                  <img id="main-logo" src="LOGO BIMBEL PANDAWA (1).png" alt="Logo Pandawa Smart Kids">
                 </div>
                 <div class="kop-divider"></div>
                 <div class="kop-text">
@@ -558,12 +571,12 @@
                   <tr>
                     <td class="meta-label">Tanggal Terbit</td>
                     <td class="meta-sep">:</td>
-                    <td id="prev-tanggalTerbit">12 Desember 2026</td>
+                    <td id="prev-tanggalTerbit">-</td>
                   </tr>
                   <tr>
                     <td class="meta-label">Jatuh Tempo</td>
                     <td class="meta-sep">:</td>
-                    <td id="prev-jatuhTempo">25 Desember 2026</td>
+                    <td id="prev-jatuhTempo">-</td>
                   </tr>
                   <tr>
                     <td class="meta-label">Periode Belajar</td>
@@ -735,11 +748,11 @@
               <tr>
                 <th>No. Invoice</th>
                 <th>No. Reg</th>
-                <th>Tanggal</th>
+                <th>Tgl Terbit</th>
                 <th>Nama Siswa</th>
-                <th>Program</th>
                 <th>Total</th>
                 <th>Status</th>
+                <th>Tgl Pelunasan</th>
                 <th class="text-center">Aksi</th>
               </tr>
             </thead>
@@ -756,11 +769,36 @@
     // =========================================================================
     // TEMPEL URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA DI SINI
     // =========================================================================
-    const SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwMdZ20SZYtCWR5mVfVyXnqexMbJx_EKWVQFUZHsHF0x-_-FB7Xz-j15U-y_rBC5hc7bA/exec';
+    const SCRIPT_API_URL = 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI';
 
     let allInvoices = [];
+    let isViewOldMode = false;
+
+    function getTodayIndo() {
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function getDueIndo() {
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const d = new Date();
+      d.setDate(d.getDate() + 14);
+      return `${String(d.getDate()).padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
 
     window.onload = function() {
+      const todayStr = getTodayIndo();
+      document.getElementById('tanggalTerbit').value = todayStr;
+      document.getElementById('jatuhTempo').value = getDueIndo();
+      document.getElementById('tanggalPelunasan').value = todayStr;
+
       addItemRow('Biaya Pendaftaran', 1, 60000);
       addItemRow('SPP Bulan Desember', 0, 240000);
       addItemRow('Modul', 1, 30000);
@@ -777,6 +815,26 @@
       const n = Number(num) || 0;
       if (n === 0) return 'Rp. -';
       return 'Rp. ' + n.toLocaleString('id-ID');
+    }
+
+    function onStatusChange() {
+      const st = document.getElementById('status').value;
+      const group = document.getElementById('pelunasan-group');
+      if (st === 'LUNAS') {
+        group.classList.remove('d-none');
+        if (!document.getElementById('tanggalPelunasan').value.trim()) {
+          document.getElementById('tanggalPelunasan').value = getTodayIndo();
+        }
+      } else {
+        group.classList.add('d-none');
+      }
+      updatePreview();
+    }
+
+    function syncPelunasanIfNew() {
+      if (!isViewOldMode && document.getElementById('status').value === 'LUNAS') {
+        document.getElementById('tanggalPelunasan').value = document.getElementById('tanggalTerbit').value;
+      }
     }
 
     function addItemRow(deskripsi = '', jumlah = 1, harga = 0) {
@@ -837,9 +895,21 @@
       document.getElementById('prev-waliMurid').innerText = wali || '....................................';
 
       const status = document.getElementById('status').value;
+      const tglTerbit = document.getElementById('tanggalTerbit').value.trim();
+      const tglLunas = document.getElementById('tanggalPelunasan').value.trim();
       const stEl = document.getElementById('prev-status');
-      stEl.innerText = status;
-      stEl.className = status === 'LUNAS' ? 'status-text' : 'status-unpaid';
+
+      if (status === 'LUNAS') {
+        stEl.className = 'status-text';
+        if (tglLunas && tglLunas !== '-' && tglLunas !== tglTerbit) {
+          stEl.innerText = `LUNAS (${tglLunas})`;
+        } else {
+          stEl.innerText = 'LUNAS';
+        }
+      } else {
+        stEl.className = 'status-unpaid';
+        stEl.innerText = status;
+      }
 
       const items = collectItems();
       const tbody = document.getElementById('prev-items-body');
@@ -895,7 +965,7 @@
           badge.className = 'badge bg-success';
           badge.innerText = 'Terhubung ke Sheets';
 
-          if (res.nextNumbers && document.getElementById('badge-mode').innerText === 'Input Baru') {
+          if (res.nextNumbers && !isViewOldMode) {
             document.getElementById('nomorInvoice').value = res.nextNumbers.nextInv;
             document.getElementById('nomorRegistrasi').value = res.nextNumbers.nextNis;
             updatePreview();
@@ -914,7 +984,7 @@
     }
 
     /**
-     * Simpan Invoice ke Google Sheets API (POST)
+     * Simpan Invoice Baru ke Google Sheets (POST)
      */
     async function handleSave(e) {
       e.preventDefault();
@@ -928,12 +998,19 @@
       btn.disabled = true;
       btn.innerText = '⏳ Menyimpan ke Sheets...';
 
+      const statusVal = document.getElementById('status').value;
+      const tglLunasVal = statusVal === 'LUNAS'
+        ? (document.getElementById('tanggalPelunasan').value.trim() || document.getElementById('tanggalTerbit').value.trim())
+        : '-';
+
       const payload = {
+        action: 'create',
         nomorInvoice: document.getElementById('nomorInvoice').value.trim(),
         tanggalTerbit: document.getElementById('tanggalTerbit').value.trim(),
         jatuhTempo: document.getElementById('jatuhTempo').value.trim(),
         periodeBelajar: document.getElementById('periodeBelajar').value.trim(),
-        status: document.getElementById('status').value,
+        status: statusVal,
+        tanggalPelunasan: tglLunasVal,
         nomorRegistrasi: document.getElementById('nomorRegistrasi').value.trim(),
         namaSiswa: document.getElementById('namaSiswa').value.trim(),
         kelas: document.getElementById('kelas').value.trim(),
@@ -973,7 +1050,56 @@
       }
     }
 
+    /**
+     * Update Status Pelunasan Nota Lama ke Google Sheets (POST)
+     */
+    async function handleUpdateLunas() {
+      const noInv = document.getElementById('nomorInvoice').value.trim();
+      const tglLunas = document.getElementById('tanggalPelunasan').value.trim() || getTodayIndo();
+
+      document.getElementById('status').value = 'LUNAS';
+      document.getElementById('tanggalPelunasan').value = tglLunas;
+      onStatusChange();
+
+      const btn = document.getElementById('btn-update-lunas');
+      btn.disabled = true;
+      btn.innerText = '⏳ Memperbarui Status Lunas...';
+
+      try {
+        const response = await fetch(SCRIPT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            nomorInvoice: noInv,
+            status: 'LUNAS',
+            tanggalPelunasan: tglLunas
+          })
+        });
+        const res = await response.json();
+
+        if (res.success) {
+          alert('✅ ' + res.message);
+          syncDatabase();
+        } else {
+          alert(res.message);
+        }
+      } catch (err) {
+        alert('Gagal memperbarui status: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✅ TANDAI LUNAS & SIMPAN TANGGAL';
+      }
+    }
+
     function resetForm(nextInv = null, nextNis = null) {
+      isViewOldMode = false;
+      const todayStr = getTodayIndo();
+
+      document.getElementById('tanggalTerbit').value = todayStr;
+      document.getElementById('jatuhTempo').value = getDueIndo();
+      document.getElementById('tanggalPelunasan').value = todayStr;
+      document.getElementById('status').value = 'LUNAS';
       document.getElementById('namaSiswa').value = '';
       document.getElementById('nomorTlpn').value = '';
       document.getElementById('alamat').value = '';
@@ -983,6 +1109,9 @@
       document.getElementById('badge-mode').innerText = 'Input Baru';
       document.getElementById('badge-mode').className = 'badge bg-info text-dark';
       document.getElementById('btn-save').classList.remove('d-none');
+      document.getElementById('btn-update-lunas').classList.add('d-none');
+
+      onStatusChange();
 
       if (nextInv && nextNis) {
         document.getElementById('nomorInvoice').value = nextInv;
@@ -1003,15 +1132,16 @@
 
       list.forEach(inv => {
         const badge = inv.status === 'LUNAS' ? 'bg-success' : 'bg-danger';
+        const tglLunasText = (inv.tanggalPelunasan && inv.tanggalPelunasan !== '-') ? inv.tanggalPelunasan : '-';
         tbody.innerHTML += `
           <tr>
             <td class="fw-bold text-primary">${inv.nomorInvoice}</td>
             <td>${inv.nomorRegistrasi}</td>
             <td>${inv.tanggalTerbit}</td>
             <td class="fw-semibold">${inv.namaSiswa}</td>
-            <td>${inv.program}</td>
             <td class="fw-bold">Rp. ${Number(inv.total).toLocaleString('id-ID')}</td>
             <td><span class="badge ${badge}">${inv.status}</span></td>
+            <td class="small text-muted">${tglLunasText}</td>
             <td class="text-center">
               <button class="btn btn-sm btn-outline-primary" onclick="loadOldInvoice('${inv.nomorInvoice}')">👁️ Buka Nota</button>
             </td>
@@ -1038,10 +1168,13 @@
       const inv = allInvoices.find(x => x.nomorInvoice === noInv);
       if (!inv) return;
 
+      isViewOldMode = true;
       switchTab('pos');
-      document.getElementById('badge-mode').innerText = 'Cetak Ulang Nota';
+
+      document.getElementById('badge-mode').innerText = 'Nota Tersimpan';
       document.getElementById('badge-mode').className = 'badge bg-warning text-dark';
       document.getElementById('btn-save').classList.add('d-none');
+      document.getElementById('btn-update-lunas').classList.remove('d-none');
 
       document.getElementById('nomorInvoice').value = inv.nomorInvoice;
       document.getElementById('tanggalTerbit').value = inv.tanggalTerbit;
@@ -1059,6 +1192,15 @@
       document.getElementById('potongan').value = inv.potongan;
       document.getElementById('penerima').value = inv.penerima;
       document.getElementById('waliMurid').value = inv.waliMurid;
+
+      // Jika belum lunas, siapkan tanggal hari ini di kolom Tanggal Pelunasan agar siap diklik Lunas
+      if (inv.status !== 'LUNAS') {
+        document.getElementById('tanggalPelunasan').value = getTodayIndo();
+        document.getElementById('pelunasan-group').classList.remove('d-none');
+      } else {
+        document.getElementById('tanggalPelunasan').value = inv.tanggalPelunasan || inv.tanggalTerbit;
+        document.getElementById('pelunasan-group').classList.remove('d-none');
+      }
 
       document.getElementById('items-container').innerHTML = '';
       inv.items.forEach(it => addItemRow(it.deskripsi, it.jumlah, it.harga));
